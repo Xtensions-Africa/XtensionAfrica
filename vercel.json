@@ -1,0 +1,4 @@
+{
+  "regions": ["lhr1"],
+  "crons": [{ "path": "/api/cron?task=all", "schedule": "0 5 * * *" }]
+}
