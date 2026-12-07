@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { expect } from "vitest";
 import { query, closePool } from "../lib/portal/db.js";
 
 export { query, closePool };
@@ -40,9 +42,17 @@ export async function makeService(over = {}) {
 
 // ---- Booking test helpers ----
 let dayCounter = 0;
-/** A unique future Accra date (YYYY-MM-DD) on `weekday` (0=Sun..6=Sat), so tests never share slots. */
+let fileBase;
+/**
+ * A unique future Accra date (YYYY-MM-DD) on `weekday` (0=Sun..6=Sat). All test files share one database,
+ * so each file draws from its own range of weeks (derived from its path) and never collides with another.
+ */
 export function futureDay(weekday = 2) {
-  const d = new Date(Date.UTC(2030, 0, 6 + weekday + 7 * dayCounter++));   // 2030-01-06 is a Sunday
+  if (fileBase === undefined) {
+    const h = crypto.createHash("sha1").update(expect.getState().testPath || "").digest().readUInt16BE(0);
+    fileBase = (h % 1000) * 50;   // 1000 buckets x 50 weeks
+  }
+  const d = new Date(Date.UTC(2030, 0, 6 + weekday + 7 * (fileBase + dayCounter++)));   // 2030-01-06 is a Sunday
   return d.toISOString().slice(0, 10);
 }
 
