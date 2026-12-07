@@ -447,16 +447,19 @@ overdue   -> part_paid | paid | void
 
 ### Phase 1: take money (by day 45)
 
-- [ ] Auth: sign-in, magic link, password reset, roles middleware with account scoping
-- [ ] Public booking page with guest checkout; account created on payment
-- [ ] Services, opening hours, slots, blackouts; overlap constraint
-- [ ] Payments (mobile money + card) with webhook confirmation
-- [ ] Invoices, invoice lines, PDF receipts; organisation deposits
-- [ ] Creator Pass purchase and credit use (pre-sales start before day 60)
-- [ ] Student verification flow and queue
-- [ ] Client pages: Dashboard, Bookings, Booking detail, New booking, Creator Pass, Billing, Profile
-- [ ] Back office: Calendar, Bookings, Clients, Verification, Settings, Invoices
-- [ ] Notifications: confirmation, reminder, receipt
+- [x] Auth: sign-in, magic link, password reset, roles middleware with account scoping
+- [x] Public booking page with guest checkout; account created on payment
+- [x] Services, opening hours, slots, blackouts; overlap constraint
+- [x] Payments (mobile money + card) with webhook confirmation
+- [x] Invoices, invoice lines, PDF receipts; organisation deposits
+- [x] Creator Pass purchase and credit use (pre-sales start before day 60)
+- [x] Student verification flow and queue
+- [x] Client pages: Dashboard, Bookings, Booking detail, New booking, Creator Pass, Billing, Profile
+- [x] Back office: Calendar, Bookings, Clients, Verification, Settings, Invoices
+- [x] Notifications: confirmation, reminder, receipt
+
+> **Status (Dec 2026):** Phase 1 is built and tested (see section 12). Not yet exercised against the live Paystack API or a real
+> Postgres host; all gateway behaviour was tested against a fake client and a local mock.
 
 **Done when:** a student can book and pay by mobile money without an account, receives a receipt, sees the booking in the portal, and the slot disappears for everyone else.
 
@@ -494,7 +497,26 @@ overdue   -> part_paid | paid | void
 
 - [x] Stack and hosting (section 2)
 - [x] Payment provider confirmed (Paystack)
-- [ ] Cancellation and refund rules from the Studio 105.7 Booking Terms
-- [ ] Rate card: services, durations and prices other than the GH₵ 350 student rate
+- [ ] Cancellation and refund rules from the Studio 105.7 Booking Terms (built: cancelling a paid booking flags it for manual refund review; nothing is refunded automatically; a pass credit is not returned automatically)
+- [ ] Rate card: services, durations and prices other than the GH₵ 350 student rate (dev seed has placeholders; set real ones at /admin/settings)
 - [ ] Which invoice kinds count toward the 30% Radio Univers share
-- [ ] Opening hours and slot length
+- [ ] Opening hours and slot length (default 60 min; hours set at /admin/settings; production starts with none, so nothing is bookable until they are set)
+
+## 12. Phase 1 build notes (Dec 2026)
+
+**Placeholders to confirm** (all editable at `/admin/settings`): slot length 60 min, hold 15 min, no-show grace 15 min,
+organisation deposit 50%, Creator Pass 5 credits / GH₵ 1,500 / 180 days. Only the GH₵ 350 student rate and the 15-minute hold come from this spec.
+
+**Decisions made while building**
+
+- **Guest checkout** creates the user and account when checkout starts but they are unusable (no password, no session, no email) until a payment succeeds; the webhook then emails the magic link. An abandoned attempt is reused if the same email returns.
+- **Paying after the hold expired** records the payment and flags it (`payment_after_expiry` / `payment_on_void_invoice` in `audit_log`); the booking is never auto-confirmed because the slot may be gone. Starting a payment extends a nearly-expired hold to at least 10 minutes (capped at 30 minutes after booking).
+- **Organisations**: the deposit invoice (default 50%) confirms the booking when paid, then a balance invoice is issued, due at the session.
+- **Pass booking** is price 0, `price_basis = 'pass'`, no deposit. A cancelled pass booking does not return its credit automatically.
+- **Student price** is a snapshot on the booking (`price_p`, `price_basis`); verifying later does not change earlier bookings.
+- **Webhook** verifies HMAC-SHA512 over the raw body, dedupes on `charge.success:<reference>` in the same transaction as processing, and rejects amount or currency mismatches. The browser callback page calls Paystack's verify API and goes through the same path.
+- **Assistant** sees day schedule and check-in only, no prices or contact details. **Producer** sees bookings but no payment details.
+- **Blackouts** never cancel bookings; the form warns about any that clash.
+- **One portal**: `/login` and `/join` serve everyone. Legacy Media Network subscribers stay in Blob (the digest is unchanged) and are linked to portal users on first sign-in or when they join; journalists who join through the portal get a legacy subscriber created so they receive the digest. With `DATABASE_URL` unset the legacy site behaves exactly as before. Legacy `/admin` (shared password) is untouched; staff use `/admin/calendar` etc.
+- **Not built (Phase 2)**: episodes, messages, teams, guest releases, sponsor pages, revenue share. Their tables exist.
+- **Known gaps**: SMS notifications are not sent (the preference is stored); no rate limiting on sign-in or code requests beyond the 5-guess lockout on one-time codes; PDF receipts print "GHS" because the standard PDF fonts have no cedi sign; reminders run from the daily cron unless you schedule `/api/cron?task=portal` hourly.
