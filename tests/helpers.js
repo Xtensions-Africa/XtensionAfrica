@@ -37,3 +37,18 @@ export async function makeService(over = {}) {
   );
   return rows[0];
 }
+
+// ---- Booking test helpers ----
+let dayCounter = 0;
+/** A unique future Accra date (YYYY-MM-DD) on `weekday` (0=Sun..6=Sat), so tests never share slots. */
+export function futureDay(weekday = 2) {
+  const d = new Date(Date.UTC(2030, 0, 6 + weekday + 7 * dayCounter++));   // 2030-01-06 is a Sunday
+  return d.toISOString().slice(0, 10);
+}
+
+export async function setHours({ days = [1, 2, 3, 4, 5, 6], opens = "09:00", closes = "18:00" } = {}) {
+  await query("DELETE FROM opening_hours");
+  for (const d of days) await query("INSERT INTO opening_hours(weekday,opens,closes) VALUES ($1,$2,$3)", [d, opens, closes]);
+}
+
+export const slotAt = (dateStr, hhmm) => new Date(`${dateStr}T${hhmm}:00Z`);   // Accra is UTC+0
