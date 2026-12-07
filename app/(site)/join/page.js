@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { signup } from "../actions";
-import { Msg } from "../_ui";
+import { signup } from "@/app/actions";
+import { Msg } from "@/app/_ui";
 import { COUNTRIES, ROLES, MEDIUMS } from "@/lib/taxonomy";
 
 export const metadata = { title: "Join · Xtensions Africa Media Network" };

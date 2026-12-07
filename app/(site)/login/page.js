@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { login, requestReset, completeReset } from "../actions";
-import { Msg } from "../_ui";
+import { login, requestReset, completeReset } from "@/app/actions";
+import { Msg } from "@/app/_ui";
 
 export const metadata = { title: "Sign in · Xtensions Africa Media Network" };
 

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { savePrefs } from "../actions";
-import { Msg } from "../_ui";
+import { savePrefs } from "@/app/actions";
+import { Msg } from "@/app/_ui";
 import { COUNTRIES, REGIONS, REGION_LABEL, BEATS, TYPES, FREQUENCIES, flag } from "@/lib/taxonomy";
 
 export const metadata = { title: "Preferences · Xtensions Africa Media Network" };

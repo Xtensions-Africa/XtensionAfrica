@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { updateProfile, deleteAccount, pauseOrResume } from "../actions";
-import { Msg } from "../_ui";
+import { updateProfile, deleteAccount, pauseOrResume } from "@/app/actions";
+import { Msg } from "@/app/_ui";
 import { COUNTRIES, ROLES, MEDIUMS } from "@/lib/taxonomy";
 
 export const metadata = { title: "Account · Xtensions Africa Media Network" };

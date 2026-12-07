@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { recentStories } from "@/lib/store";
-import { StoryList } from "./_ui";
+import { StoryList } from "@/app/_ui";
 import { TYPES } from "@/lib/taxonomy";
 
 export const dynamic = "force-dynamic";

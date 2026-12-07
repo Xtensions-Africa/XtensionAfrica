@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/auth";
 import { allSubscribers, recentStories, getRuns, storageMode } from "@/lib/store";
 import { emailLive } from "@/lib/mail";
-import { adminIngest, adminDigest, adminPostStory, adminDeleteStory, adminLogout } from "../actions";
-import { Msg, StoryList } from "../_ui";
+import { adminIngest, adminDigest, adminPostStory, adminDeleteStory, adminLogout } from "@/app/actions";
+import { Msg, StoryList } from "@/app/_ui";
 import { COUNTRIES, REGIONS, REGION_LABEL, BEATS, TYPES, FREQUENCIES, countryName } from "@/lib/taxonomy";
 
 export const metadata = { title: "Admin · Xtensions Media Network", robots: { index: false } };

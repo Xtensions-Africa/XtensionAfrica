@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { unsubscribe } from "../actions";
+import { unsubscribe } from "@/app/actions";
 import { readLinkToken } from "@/lib/auth";
 import { getSubscriber } from "@/lib/store";
 

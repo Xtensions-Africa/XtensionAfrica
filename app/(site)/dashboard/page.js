@@ -4,8 +4,8 @@ import { currentUser } from "@/lib/auth";
 import { recentStories, getDigestDay, daysBack } from "@/lib/store";
 import { matches } from "@/lib/digest";
 import { emailLive } from "@/lib/mail";
-import { pauseOrResume } from "../actions";
-import { StoryList } from "../_ui";
+import { pauseOrResume } from "@/app/actions";
+import { StoryList } from "@/app/_ui";
 import { countryName, BEAT_LABEL, TYPE_LABEL, FREQUENCIES } from "@/lib/taxonomy";
 
 export const metadata = { title: "My feed · Xtensions Africa Media Network" };

@@ -1,5 +1,5 @@
-import { adminLogin } from "../../actions";
-import { Msg } from "../../_ui";
+import { adminLogin } from "@/app/actions";
+import { Msg } from "@/app/_ui";
 
 export const metadata = { title: "Admin · Xtensions Media Network", robots: { index: false } };
 
