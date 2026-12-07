@@ -8,6 +8,10 @@ import { expandCountrySelection, BEATS, TYPES, FREQUENCIES, detectBeats } from "
 import { ingestAll } from "@/lib/ingest";
 import { runDigests, sendBreakingAlerts, SITE } from "@/lib/digest";
 import { sendMany, emailLive } from "@/lib/mail";
+import { linkLegacySubscriber } from "@/lib/portal/legacy";
+import { createSession } from "@/lib/portal/auth";
+import { setSessionCookie, clearSession } from "@/lib/portal/session";
+import { portalEnabled } from "@/lib/legacy-bridge";
 
 const CONSENT_VERSION = "2026-11-v1";
 const str = (fd, k, max = 200) => String(fd.get(k) || "").trim().slice(0, max);
@@ -32,6 +36,15 @@ export async function signup(fd) {
     prefs: { countries: str(fd, "country", 4) ? [str(fd, "country", 4)] : ["ALL"], panAfrican: true, beats: ["ALL"], types: ["breaking", "news", "release", "events", "opportunities"], frequency: "daily", breakingAlerts: true, format: "full", language: "en" },
   });
   await startSession(key);
+  if (portalEnabled()) {
+    // One identity: mirror the new subscriber into the portal (same password hash) and sign them in there too.
+    // If this fails the subscriber still works; the next sign-in links them.
+    try {
+      const sub = await getSubscriber(key);
+      const linked = await linkLegacySubscriber(sub);
+      await setSessionCookie(await createSession(linked.userId));
+    } catch (e) { console.error("portal link on signup failed", e?.message); }
+  }
   redirect("/preferences?welcome=1");
 }
 
@@ -47,6 +60,7 @@ export async function login(fd) {
 
 export async function logout() {
   await endSession();
+  if (portalEnabled()) await clearSession();
   redirect("/");
 }
 

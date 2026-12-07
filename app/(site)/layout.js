@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/auth";
 import { logout } from "@/app/actions";
+import { currentPortalUser } from "@/lib/portal/session";
+import { portalEnabled } from "@/lib/legacy-bridge";
 
 // Media Network chrome (header + footer). The portal has its own layout under app/(portal).
 export default async function SiteLayout({ children }) {
   const user = await currentUser();
+  const portalUser = portalEnabled() ? await currentPortalUser().catch(() => null) : null;
   return (
     <>
       <header className="top">
@@ -16,10 +19,15 @@ export default async function SiteLayout({ children }) {
           <nav>
             {user ? (
               <>
+                {portalUser && <Link href="/portal">My portal</Link>}
                 <Link href="/dashboard">My feed</Link>
                 <Link href="/preferences">Preferences</Link>
                 <Link href="/account">Account</Link>
                 <form action={logout}><button className="linkbtn">Sign out</button></form>
+              </>
+            ) : portalUser ? (
+              <>
+                <Link href="/portal" className="btn sm">My portal</Link>
               </>
             ) : (
               <>
