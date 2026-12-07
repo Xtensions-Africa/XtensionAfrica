@@ -4,14 +4,20 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "migrate": "node scripts/migrate.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@vercel/blob": "2.9.0",
     "fast-xml-parser": "5.12.1",
     "next": "15.5.29",
+    "pg": "^8.23.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
   }
 }
